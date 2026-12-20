@@ -1,0 +1,9 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# BARBERLAB is a static HTML/CSS/JS site with no package.json and no build step.
+# Everything it serves lives in the barberlab-web/ folder, so Netlify publishes
+# that folder as-is. Libraries (Tailwind, Supabase JS, Chart.js, Lucide, XLSX)
+# load from CDNs at runtime, so no install or Node version is needed.
+[build]
+  publish = "barberlab-web"
+  command = ""
