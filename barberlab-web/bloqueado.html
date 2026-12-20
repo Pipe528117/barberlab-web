@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acceso restringido · BARBERLAB</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(750px 380px at 50% 0%, rgba(244, 63, 94, 0.14), transparent 65%),
+        radial-gradient(600px 350px at 80% 100%, rgba(13, 124, 255, 0.1), transparent 65%),
+        #050608;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-5 text-slate-100 antialiased">
+  <div class="w-full max-w-md rounded-3xl bg-[#0D121D]/95 border border-rose-500/35 shadow-2xl p-8 text-center backdrop-blur-xl">
+    <!-- Marca -->
+    <div class="inline-flex items-center gap-2.5 mb-6">
+      <div class="w-9 h-9 rounded-full border border-blue-500/50 bg-blue-500/10 flex items-center justify-center">
+        <svg class="w-4 h-4 text-[#3B9BFF]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+          <path stroke-linecap="round" d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>
+        </svg>
+      </div>
+      <span class="text-sm font-black tracking-[0.18em] text-white">BARBER<span class="text-[#3B9BFF]">LAB</span></span>
+    </div>
+
+    <!-- Icono -->
+    <div class="w-16 h-16 mx-auto rounded-full bg-rose-500/15 border border-rose-500/45 flex items-center justify-center mb-5 shadow-lg shadow-rose-950/50">
+      <svg class="w-8 h-8 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path stroke-linecap="round" d="M5.6 5.6 18.4 18.4"/>
+      </svg>
+    </div>
+
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-xs font-bold text-rose-300 mb-4">
+      Acceso restringido
+    </span>
+
+    <h1 class="text-2xl font-black text-white leading-tight">
+      No puedes ingresar a esta plataforma
+    </h1>
+
+    <p class="text-sm text-slate-300 leading-relaxed mt-3">
+      Por <span class="text-white font-semibold">motivos administrativos</span>, tu cuenta se encuentra temporalmente suspendida o vetada en <span class="text-[#3B9BFF] font-semibold">BARBERLAB</span>.
+    </p>
+
+    <p id="blocked-email" class="hidden text-xs text-slate-400 mt-4 py-2 px-3 rounded-xl bg-[#070A10] border border-slate-800"></p>
+
+    <p class="text-xs text-slate-400 mt-4">
+      Si consideras que se trata de un error, comunícate directamente con la administración de la barbería.
+    </p>
+
+    <div class="mt-6 space-y-2.5">
+      <button id="btn-signout-return" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#0D7CFF] to-[#2563EB] hover:brightness-110 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition">
+        Cerrar sesión y volver al inicio
+      </button>
+      <a href="./index.html" id="btn-retry" class="block w-full py-2.5 rounded-xl bg-[#070A10] border border-slate-700 hover:border-slate-500 text-xs font-semibold text-slate-300 transition">
+        Volver a intentar
+      </a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { supabase, IS_SUPABASE_CONFIGURED } from "./js/config/supabase.js";
+
+    const params = new URLSearchParams(window.location.search);
+    const correo = params.get("correo");
+    if (correo) {
+      const el = document.getElementById("blocked-email");
+      el.textContent = `Cuenta: ${correo}`;
+      el.classList.remove("hidden");
+    }
+
+    document.getElementById("btn-signout-return").addEventListener("click", async () => {
+      try {
+        if (IS_SUPABASE_CONFIGURED && supabase) {
+          await supabase.auth.signOut();
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+      window.location.href = "./index.html";
+    });
+  </script>
+</body>
+</html>

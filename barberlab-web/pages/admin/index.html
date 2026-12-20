@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BARBERLAB · Admin Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/styles.css" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 420px at 78% -8%, rgba(13, 124, 255, 0.16), transparent 60%),
+        radial-gradient(600px 360px at 12% 100%, rgba(13, 124, 255, 0.08), transparent 65%),
+        #05070B;
+      color: #F1F5F9;
+    }
+    .studio-card {
+      background: linear-gradient(180deg, rgba(16, 23, 36, 0.94), rgba(11, 16, 25, 0.96));
+      border: 1px solid rgba(148, 163, 184, 0.13);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+    }
+    .studio-card:hover {
+      border-color: rgba(59, 155, 255, 0.25);
+    }
+    .nav-item {
+      transition: all 0.16s ease;
+      border: 1px solid transparent;
+    }
+    .nav-item:hover {
+      background: rgba(148, 163, 184, 0.07);
+      color: #F8FAFC;
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(13, 124, 255, 0.22), rgba(13, 124, 255, 0.06));
+      border-color: rgba(59, 155, 255, 0.45);
+      color: #FFFFFF;
+      box-shadow: 0 0 22px rgba(13, 124, 255, 0.18);
+    }
+    .btn-blue {
+      background: linear-gradient(135deg, #0D7CFF, #2563EB);
+      box-shadow: 0 8px 24px rgba(13, 124, 255, 0.32);
+    }
+    .btn-blue:hover {
+      filter: brightness(1.08);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.22); border-radius: 999px; }
+    .modal-backdrop { background: rgba(3, 5, 9, 0.78); backdrop-filter: blur(6px); }
+    .tab-panel { animation: fadeUp 0.18s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-6 right-6 z-[90] px-4 py-3 rounded-xl bg-[#0F1623] border border-blue-500/50 text-sm font-medium text-white shadow-2xl"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/70 z-40 lg:hidden"></div>
+
+  <div class="flex min-h-screen">
+    <!-- ================================================================
+         SIDEBAR IZQUIERDO (Estilo Studio)
+         ================================================================ -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-[252px] shrink-0 bg-[#080C13]/95 backdrop-blur-xl border-r border-slate-800/80 flex flex-col justify-between px-4 py-5 -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="space-y-6 overflow-y-auto custom-scroll pr-1">
+        <!-- Marca -->
+        <a href="../../index.html" class="flex items-center gap-3 px-2">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0D7CFF] to-[#1D4ED8] flex items-center justify-center shadow-lg shadow-blue-600/30">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+              <path stroke-linecap="round" d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-sm font-black tracking-wide text-white leading-tight">BARBER<span class="text-[#3B9BFF]">LAB</span></div>
+            <div class="text-[11px] text-slate-400 font-medium">Admin Studio</div>
+          </div>
+        </a>
+
+        <!-- Navegación -->
+        <nav class="space-y-1.5" id="sidebar-nav">
+          <button data-tab="overview" class="nav-item active w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              Resumen
+            </span>
+          </button>
+
+          <button data-tab="analytics" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 19h16M7 16V9m5 7V5m5 11v-4"/></svg>
+              Analíticas
+            </span>
+          </button>
+
+          <button data-tab="agenda" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>
+              Agenda y Turnos
+            </span>
+            <span id="badge-agenda" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">0</span>
+          </button>
+
+          <button data-tab="live" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+              En vivo
+            </span>
+            <span id="badge-live" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0</span>
+          </button>
+
+          <button data-tab="barbers" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path stroke-linecap="round" d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Barberos
+            </span>
+          </button>
+
+          <button data-tab="services" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path stroke-linecap="round" d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg>
+              Cortes y Precios
+            </span>
+          </button>
+
+          <button data-tab="clients" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Clientes y Vetos
+            </span>
+          </button>
+
+          <button data-tab="errors" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+              Errores
+            </span>
+            <span id="badge-errors" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">0</span>
+          </button>
+
+          <button data-tab="hours" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+              Horarios del Local
+            </span>
+          </button>
+
+          <button data-tab="policies" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.09H21a2 2 0 1 1 0 4h-.09c-.63.07-1.14.49-1.51 1.09z"/></svg>
+              Políticas
+            </span>
+          </button>
+        </nav>
+
+        <div class="pt-2 border-t border-slate-800/70">
+          <a href="../barbero/panel.html" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+            <span>↗</span> Ir al Panel de Barbero
+          </a>
+        </div>
+      </div>
+
+      <!-- Footer sidebar -->
+      <div class="space-y-3 pt-4">
+        <div class="rounded-2xl p-3.5 bg-gradient-to-br from-blue-500/12 to-slate-900/90 border border-blue-500/25">
+          <div class="flex items-center justify-between text-xs font-bold text-blue-300">
+            <span>Meta del mes</span>
+            <span id="sidebar-goal-pct">0%</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1"><span id="sidebar-goal-count">0</span> / 120 cortes finalizados</p>
+          <div class="h-1.5 rounded-full bg-slate-800 mt-2.5 overflow-hidden">
+            <div id="sidebar-goal-bar" class="h-full rounded-full bg-gradient-to-r from-[#0D7CFF] to-[#3B9BFF]" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 px-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="admin-avatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-[#0D7CFF] to-[#1E40AF] text-white text-xs font-black flex items-center justify-center shrink-0">AD</div>
+            <div class="min-w-0">
+              <div id="admin-name" class="text-xs font-bold text-white truncate">Admin</div>
+              <div id="admin-email" class="text-[11px] text-slate-400 truncate">admin@barberlab.com</div>
+            </div>
+          </div>
+          <button id="btn-logout" title="Cerrar sesión" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================================================================
+         CONTENIDO PRINCIPAL
+         ================================================================ -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 h-16 px-4 sm:px-7 bg-[#05070B]/80 backdrop-blur-xl border-b border-slate-800/70 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 flex-1 max-w-xl">
+          <button id="btn-menu" class="lg:hidden p-2 rounded-xl border border-slate-700 text-slate-300 hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+            <input id="global-search" type="search" placeholder="Buscar cliente, barbero, servicio o código..." class="w-full h-10 pl-10 pr-4 rounded-xl bg-[#0D131F] border border-slate-800 focus:border-blue-500/70 outline-none text-sm text-slate-100 placeholder:text-slate-500" />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <input id="global-month" type="month" title="Mes y año para KPIs, gráficas y Excel" class="hidden md:block h-10 px-3 rounded-xl bg-[#0D131F] border border-slate-800 hover:border-blue-500/50 text-xs font-semibold text-slate-200 outline-none" />
+          <button id="btn-refresh" title="Recargar datos" class="h-10 w-10 rounded-xl bg-[#0D131F] border border-slate-800 hover:border-slate-600 text-slate-300 flex items-center justify-center transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 4v5h5M20 20v-5h-5M20 9A8 8 0 0 0 6.3 5.3L4 9M4 15a8 8 0 0 0 13.7 3.7L20 15"/></svg>
+          </button>
+          <button id="btn-export-excel" class="hidden sm:inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-[#0D131F] border border-slate-700 hover:border-emerald-500/60 text-xs font-bold text-slate-200 hover:text-emerald-300 transition">
+            <span>↓</span> Exportar Excel
+          </button>
+          <button id="btn-quick-service" class="btn-blue inline-flex items-center gap-1.5 h-10 px-4 rounded-xl text-xs font-bold text-white transition">
+            <span>+</span> Nuevo corte
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 px-4 sm:px-7 py-6 space-y-6 max-w-[1440px] w-full mx-auto">
+        <!-- Saludo dinámico -->
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div>
+            <h1 id="page-title" class="text-2xl sm:text-3xl font-black tracking-tight text-white">Buenas noches</h1>
+            <p id="page-subtitle" class="text-sm text-slate-400 mt-1">Resumen en tiempo real de BARBERLAB · Bogotá</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-xs font-semibold text-emerald-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Conectado a Supabase
+            </span>
+          </div>
+        </div>
+
+        <!-- ============================================================
+             TAB 1: RESUMEN (Overview)
+             ============================================================ -->
+        <section id="tab-overview" class="tab-panel space-y-6">
+          <!-- 4 KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="studio-card rounded-2xl p-5">
+              <div class="text-xs font-semibold text-slate-400">Ingresos del mes</div>
+              <div id="kpi-month-rev" class="text-2xl sm:text-3xl font-black text-white mt-2">$0</div>
+              <span class="inline-flex mt-3 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">Citas + walk-in</span>
+            </div>
+            <div class="studio-card rounded-2xl p-5">
+              <div class="text-xs font-semibold text-slate-400">Finalizados este mes</div>
+              <div id="kpi-month-cuts" class="text-2xl sm:text-3xl font-black text-white mt-2">0</div>
+              <span id="kpi-month-cuts-sub" class="inline-flex mt-3 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0 hoy</span>
+            </div>
+            <div class="studio-card rounded-2xl p-5">
+              <div class="text-xs font-semibold text-slate-400">Finalizados hoy</div>
+              <div id="kpi-today-cuts" class="text-2xl sm:text-3xl font-black text-white mt-2">0</div>
+              <span id="kpi-today-rev" class="inline-flex mt-3 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">$0 hoy</span>
+            </div>
+            <div class="studio-card rounded-2xl p-5">
+              <div class="text-xs font-semibold text-slate-400">En atención ahora</div>
+              <div id="kpi-live-now" class="text-2xl sm:text-3xl font-black text-white mt-2">0</div>
+              <span id="kpi-active-pending" class="inline-flex mt-3 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">0 pendientes hoy</span>
+            </div>
+          </div>
+
+          <!-- Chart + Top Barberos -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <div class="xl:col-span-8 studio-card rounded-2xl p-5 sm:p-6 flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                  <h2 class="text-base font-bold text-white">Ingresos del mes</h2>
+                  <p class="text-xs text-slate-400">Dinero generado en tiempo real (citas completadas + cortes registrados)</p>
+                </div>
+                <div class="flex items-center gap-1.5 bg-[#070B12] border border-slate-800 rounded-xl p-1">
+                  <button id="chart-mode-days" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0D7CFF] text-white">Por día</button>
+                  <button id="chart-mode-barbers" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white">Por barbero</button>
+                </div>
+              </div>
+              <div class="relative flex-1 min-h-[290px]">
+                <canvas id="overview-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="xl:col-span-4 studio-card rounded-2xl p-5 sm:p-6 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-base font-bold text-white">Top Barberos</h2>
+                  <p class="text-xs text-slate-400">Ranking del mes por ingresos</p>
+                </div>
+                <button data-goto="barbers" class="text-xs font-bold text-blue-400 hover:text-blue-300">Ver todos</button>
+              </div>
+              <div id="top-barbers-list" class="space-y-3 flex-1"></div>
+            </div>
+          </div>
+
+          <!-- En vivo rápido -->
+          <div class="studio-card rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-base font-bold text-white">¿Quién está en corte ahora?</h2>
+                <p class="text-xs text-slate-400">Citas activas en estado "En atención"</p>
+              </div>
+              <button data-goto="live" class="text-xs font-bold text-blue-400 hover:text-blue-300">Control en vivo →</button>
+            </div>
+            <div id="overview-live-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             TAB 2: ANALÍTICAS & EXCEL
+             ============================================================ -->
+        <section id="tab-analytics" class="tab-panel hidden space-y-6">
+          <div class="studio-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-white">Analíticas financieras del mes</h2>
+              <p class="text-xs text-slate-400">Desglose de dinero y cortes finalizados (hoy y en el mes) por cada barbero.</p>
+            </div>
+            <button id="btn-export-excel-2" class="btn-blue inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white">
+              ↓ Descargar Excel del mes (.xlsx)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="studio-card rounded-2xl p-5">
+              <h3 class="text-sm font-bold text-white mb-3">Dinero hecho por barbero (mes)</h3>
+              <div class="h-[260px]"><canvas id="analytics-barber-chart"></canvas></div>
+            </div>
+            <div class="studio-card rounded-2xl p-5">
+              <h3 class="text-sm font-bold text-white mb-3">Ingresos por tipo de corte (mes)</h3>
+              <div class="h-[260px]"><canvas id="analytics-service-chart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="studio-card rounded-2xl p-5 overflow-x-auto">
+            <h3 class="text-sm font-bold text-white mb-4">Resumen por barbero</h3>
+            <table class="w-full text-sm text-left min-w-[640px]">
+              <thead class="text-xs uppercase text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-2.5 pr-4">Barbero</th>
+                  <th class="py-2.5 px-3">Estado</th>
+                  <th class="py-2.5 px-3">Finalizados hoy</th>
+                  <th class="py-2.5 px-3">Finalizados mes</th>
+                  <th class="py-2.5 px-3">Por citas</th>
+                  <th class="py-2.5 px-3">Por walk-in</th>
+                  <th class="py-2.5 pl-3 text-right">Total mes</th>
+                </tr>
+              </thead>
+              <tbody id="analytics-table-body" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             TAB 3: AGENDA & TURNOS (Solo Admin reprograma)
+             ============================================================ -->
+        <section id="tab-agenda" class="tab-panel hidden space-y-5">
+          <div class="studio-card rounded-2xl p-5 flex flex-wrap items-end gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Tipo de filtro</label>
+              <select id="filter-mode" class="h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white">
+                <option value="day">Día exacto</option>
+                <option value="month">Mes / Año</option>
+                <option value="range">Rango de fechas</option>
+                <option value="all">Todas (todos los años)</option>
+              </select>
+            </div>
+            <div id="wrap-filter-date">
+              <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Fecha</label>
+              <input id="filter-date" type="date" class="h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white" />
+            </div>
+            <div id="wrap-filter-month" class="hidden">
+              <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Mes y Año</label>
+              <input id="filter-month" type="month" class="h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white" />
+            </div>
+            <div id="wrap-filter-range" class="hidden flex items-end gap-2">
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Desde</label>
+                <input id="filter-from" type="date" class="h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Hasta</label>
+                <input id="filter-to" type="date" class="h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Barbero</label>
+              <select id="filter-barber" class="h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Estado</label>
+              <select id="filter-status" class="h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white">
+                <option value="all">Todos</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="confirmada">Confirmada</option>
+                <option value="en_atencion">En atención</option>
+                <option value="completada">Finalizada</option>
+                <option value="cancelada">Cancelada</option>
+                <option value="no_asistio">No asistió</option>
+              </select>
+            </div>
+            <div class="ml-auto text-xs text-slate-400 max-w-xs">
+              <span class="text-blue-400 font-bold">Exclusivo Admin:</span> puedes reprogramar fecha, hora y barbero hacia cualquier mes o año.
+            </div>
+          </div>
+
+          <div id="agenda-list" class="space-y-3"></div>
+        </section>
+
+        <!-- ============================================================
+             TAB 4: EN VIVO (Quién atiende a quién + cambiar estados)
+             ============================================================ -->
+        <section id="tab-live" class="tab-panel hidden space-y-6">
+          <div class="studio-card rounded-2xl p-5 sm:p-6">
+            <h2 class="text-base font-bold text-white mb-1">Turnos en corte ahora mismo</h2>
+            <p class="text-xs text-slate-400 mb-4">Visualiza en vivo qué cliente está con qué barbero.</p>
+            <div id="live-cuts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+
+          <div class="studio-card rounded-2xl p-5 sm:p-6">
+            <h2 class="text-base font-bold text-white mb-1">Cambiar estado de los barberos</h2>
+            <p class="text-xs text-slate-400 mb-4">Actualiza la disponibilidad que ven los clientes en la página principal.</p>
+            <div id="live-barber-controls" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             TAB 5: BARBEROS (Crear, quitar, ver y quitar cortes)
+             ============================================================ -->
+        <section id="tab-barbers" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-white">Gestión de barberos</h2>
+              <p class="text-xs text-slate-400">Agrega, activa/desactiva perfiles y administra los cortes registrados de cada barbero.</p>
+            </div>
+            <button id="btn-new-barber" class="btn-blue px-4 py-2.5 rounded-xl text-xs font-bold text-white">+ Nuevo barbero</button>
+          </div>
+
+          <div id="barbers-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+          <div class="studio-card rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-white">Cortes realizados del mes (Walk-in / Historial)</h3>
+                <p class="text-xs text-slate-400">Puedes quitar cualquier corte registrado por error o duplicado.</p>
+              </div>
+              <select id="filter-cortes-barber" class="h-9 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-xs text-white"></select>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left min-w-[600px]">
+                <thead class="text-xs uppercase text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th class="py-2 pr-3">Fecha</th>
+                    <th class="py-2 px-3">Barbero</th>
+                    <th class="py-2 px-3">Corte</th>
+                    <th class="py-2 px-3">Precio</th>
+                    <th class="py-2 pl-3 text-right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="cortes-table-body" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             TAB 6: CORTES Y SERVICIOS (CRUD)
+             ============================================================ -->
+        <section id="tab-services" class="tab-panel hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-white">Catálogo de cortes y precios</h2>
+              <p class="text-xs text-slate-400">Agrega, edita precios o quita cortes disponibles para los clientes.</p>
+            </div>
+            <button id="btn-new-service-2" class="btn-blue px-4 py-2.5 rounded-xl text-xs font-bold text-white">+ Nuevo corte</button>
+          </div>
+          <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ============================================================
+             TAB 7: CLIENTES Y VETOS
+             ============================================================ -->
+        <section id="tab-clients" class="tab-panel hidden space-y-5">
+          <div class="studio-card rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-lg font-bold text-white">Clientes registrados y bloqueos</h2>
+                <p class="text-xs text-slate-400">Veta o desbloquea usuarios para controlar quién puede agendar citas en BARBERLAB.</p>
+              </div>
+              <span id="clients-count" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-300">0 clientes</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left min-w-[650px]">
+                <thead class="text-xs uppercase text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th class="py-2.5 pr-3">Cliente</th>
+                    <th class="py-2.5 px-3">Correo</th>
+                    <th class="py-2.5 px-3">Citas totales</th>
+                    <th class="py-2.5 px-3">No asistió / Canceladas</th>
+                    <th class="py-2.5 px-3">Estado</th>
+                    <th class="py-2.5 pl-3 text-right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="clients-table-body" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             TAB: ERRORES / TAREAS REPORTADAS POR USUARIOS
+             ============================================================ -->
+        <section id="tab-errors" class="tab-panel hidden space-y-5">
+          <div class="studio-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-white">Tareas y errores reportados</h2>
+              <p class="text-xs text-slate-400">Cada vez que un usuario pulsa "Contactar al administrador" en la página 404/error, llega aquí.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="filter-error-status" class="h-9 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-xs text-white">
+                <option value="all">Todos</option>
+                <option value="pendiente">Pendientes</option>
+                <option value="en_revision">En revisión</option>
+                <option value="resuelto">Resueltos</option>
+              </select>
+            </div>
+          </div>
+          <div id="errors-list" class="space-y-3"></div>
+        </section>
+
+        <!-- ============================================================
+             TAB: HORARIOS DEL LOCAL (Apertura y Cierre)
+             ============================================================ -->
+        <section id="tab-hours" class="tab-panel hidden space-y-5">
+          <form id="form-horarios-sitio" class="studio-card rounded-2xl p-6 max-w-3xl space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-bold text-white">Horario de apertura y cierre del local</h2>
+                <p class="text-xs text-slate-400">Configura qué días abre BARBERLAB y a qué horas se aceptan citas.</p>
+              </div>
+              <button type="submit" class="btn-blue px-5 py-2.5 rounded-xl text-xs font-bold text-white">Guardar horarios</button>
+            </div>
+            <div id="horarios-sitio-list" class="space-y-2.5"></div>
+          </form>
+        </section>
+
+        <!-- ============================================================
+             TAB 8: POLÍTICAS
+             ============================================================ -->
+        <section id="tab-policies" class="tab-panel hidden space-y-5">
+          <form id="form-politicas" class="studio-card rounded-2xl p-6 max-w-2xl space-y-4">
+            <div>
+              <h2 class="text-lg font-bold text-white">Políticas de cancelación</h2>
+              <p class="text-xs text-slate-400">Reglas visibles para los clientes al reservar o cancelar una cita.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">Horas mínimas antes para cancelar</label>
+              <input id="pol-horas" type="number" min="0" max="72" class="w-full h-11 px-3.5 rounded-xl bg-[#070B12] border border-slate-700 text-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">Términos y condiciones</label>
+              <textarea id="pol-texto" rows="5" class="w-full p-3.5 rounded-xl bg-[#070B12] border border-slate-700 text-white text-sm"></textarea>
+            </div>
+            <button type="submit" class="btn-blue px-5 py-2.5 rounded-xl text-xs font-bold text-white">Guardar políticas</button>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================================================================
+       MODAL: REPROGRAMAR CITA (Exclusivo Admin)
+       ================================================================== -->
+  <div id="modal-reschedule" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-4">
+    <form id="form-reschedule" class="studio-card rounded-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-white">Reprogramar turno</h3>
+        <button type="button" data-close-modal="modal-reschedule" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <p id="reschedule-info" class="text-xs text-slate-400"></p>
+      <input type="hidden" id="res-cita-id" />
+      <input type="hidden" id="res-duracion" />
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">Nuevo barbero</label>
+        <select id="res-barbero" required class="w-full h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white"></select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Nueva fecha</label>
+          <input id="res-fecha" type="date" required class="w-full h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Nueva hora</label>
+          <input id="res-hora" type="time" required class="w-full h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close-modal="modal-reschedule" class="px-4 py-2 rounded-xl border border-slate-700 text-xs font-bold text-slate-300">Cancelar</button>
+        <button type="submit" class="btn-blue px-5 py-2 rounded-xl text-xs font-bold text-white">Guardar cambio</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================================================================
+       MODAL: NUEVO / EDITAR CORTE (Servicio)
+       ================================================================== -->
+  <div id="modal-service" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-4">
+    <form id="form-service" class="studio-card rounded-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-service-title" class="text-lg font-black text-white">Nuevo corte / servicio</h3>
+        <button type="button" data-close-modal="modal-service" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <input type="hidden" id="srv-id" />
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">Nombre</label>
+        <input id="srv-nombre" type="text" required placeholder="Ej: Taper Fade + Barba" class="w-full h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">Descripción</label>
+        <textarea id="srv-desc" rows="2" placeholder="Incluye perfilado y toalla caliente..." class="w-full p-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white"></textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Precio (COP)</label>
+          <input id="srv-precio" type="number" min="0" step="500" required class="w-full h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Duración (min)</label>
+          <input id="srv-duracion" type="number" min="5" max="240" value="30" required class="w-full h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white" />
+        </div>
+      </div>
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-slate-300">Foto del corte</label>
+        <div class="flex items-center gap-3">
+          <img id="srv-foto-preview" src="" alt="Vista previa" class="hidden w-16 h-16 rounded-xl object-cover border border-slate-700 shrink-0" />
+          <div class="flex-1 space-y-2">
+            <input id="srv-foto-file" type="file" accept="image/*" class="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-500/20 file:text-blue-300 hover:file:bg-blue-500/30" />
+            <input id="srv-foto-url" type="text" placeholder="O pega URL / ruta (ej: https://...)" class="w-full h-9 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-xs text-white" />
+          </div>
+        </div>
+        <p class="text-[10px] text-slate-500">Al subir un archivo se guarda en el bucket <code>cortes-galeria</code> de Supabase Storage.</p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close-modal="modal-service" class="px-4 py-2 rounded-xl border border-slate-700 text-xs font-bold text-slate-300">Cancelar</button>
+        <button type="submit" class="btn-blue px-5 py-2 rounded-xl text-xs font-bold text-white">Guardar corte</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================================================================
+       MODAL: CREAR / EDITAR BARBERO O ADMIN (Cuenta completa + Permisos)
+       ================================================================== -->
+  <div id="modal-barber" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-4">
+    <form id="form-barber" class="studio-card rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto custom-scroll p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="modal-barber-title" class="text-lg font-black text-white">Crear cuenta de barbero / admin</h3>
+          <p class="text-[11px] text-slate-400">Gestiona correo, contraseña, teléfono, rol y bloqueo desde un solo lugar.</p>
+        </div>
+        <button type="button" data-close-modal="modal-barber" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <input type="hidden" id="brb-id" />
+      <input type="hidden" id="brb-perfil-id" />
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Rol en la plataforma</label>
+          <select id="brb-rol" class="w-full h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white">
+            <option value="barbero">Barbero</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+        <div id="wrap-brb-activo">
+          <label class="block text-xs font-bold text-slate-300 mb-1">Estado de acceso</label>
+          <select id="brb-activo" class="w-full h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white">
+            <option value="true">Activo (puede entrar)</option>
+            <option value="false">Vetado / Bloqueado</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Nombre completo / público</label>
+          <input id="brb-nombre" type="text" required placeholder="Ej: Mateo Rodríguez" class="w-full h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Teléfono</label>
+          <input id="brb-telefono" type="tel" placeholder="Ej: 3001234567" class="w-full h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Correo de acceso</label>
+          <input id="brb-correo" type="email" required placeholder="mateo@barberlab.com" class="w-full h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white" />
+        </div>
+        <div>
+          <label id="brb-pass-label" class="block text-xs font-bold text-slate-300 mb-1">Contraseña</label>
+          <input id="brb-password" type="password" minlength="6" placeholder="Mínimo 6 caracteres" class="w-full h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Slug (URL)</label>
+          <input id="brb-slug" type="text" required placeholder="mateo-rodriguez" class="w-full h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Telegram Chat ID</label>
+          <input id="brb-tg" type="text" placeholder="Opcional" class="w-full h-10 px-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">Biografía / especialidad</label>
+        <textarea id="brb-bio" rows="2" placeholder="Especialista en fades y barba clásica." class="w-full p-3 rounded-xl bg-[#070B12] border border-slate-700 text-sm text-white"></textarea>
+      </div>
+
+      <label id="wrap-brb-also-barber" class="hidden flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+        <input id="brb-also-barber" type="checkbox" checked class="accent-blue-500" />
+        <span>También crearle ficha pública de barbero en la web</span>
+      </label>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close-modal="modal-barber" class="px-4 py-2 rounded-xl border border-slate-700 text-xs font-bold text-slate-300">Cancelar</button>
+        <button type="submit" id="btn-save-barber" class="btn-blue px-5 py-2 rounded-xl text-xs font-bold text-white">Guardar barbero</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================================================================
+       MODAL: FICHA COMPLETA Y EDICIÓN DE CLIENTE
+       ================================================================== -->
+  <div id="modal-client" class="hidden fixed inset-0 z-[75] modal-backdrop flex items-center justify-center p-4">
+    <div class="studio-card rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="cli-avatar" class="w-11 h-11 rounded-full bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-sm font-black text-blue-300 shrink-0 overflow-hidden"></div>
+          <div class="min-w-0">
+            <h3 id="cli-title" class="text-base font-black text-white truncate">Ficha del cliente</h3>
+            <p id="cli-meta" class="text-[11px] text-slate-400 truncate"></p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="modal-client" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto custom-scroll space-y-6">
+        <form id="form-client-edit" class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#070B12] border border-slate-800 rounded-2xl p-4">
+          <input type="hidden" id="cli-id" />
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Nombre completo</label>
+            <input id="cli-nombre" type="text" required class="w-full h-10 px-3 rounded-xl bg-[#0B1018] border border-slate-700 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Teléfono</label>
+            <input id="cli-telefono" type="text" placeholder="Ej: 3001234567" class="w-full h-10 px-3 rounded-xl bg-[#0B1018] border border-slate-700 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Correo (solo lectura)</label>
+            <input id="cli-correo" type="text" readonly class="w-full h-10 px-3 rounded-xl bg-slate-900/60 border border-slate-800 text-sm text-slate-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Estado de acceso</label>
+            <select id="cli-activo" class="w-full h-10 px-3 rounded-xl bg-[#0B1018] border border-slate-700 text-sm text-white">
+              <option value="true">Activo (puede agendar)</option>
+              <option value="false">Vetado / Bloqueado</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 pt-2">
+            <div id="cli-extra-info" class="text-[11px] text-slate-500"></div>
+            <button type="submit" class="btn-blue px-5 py-2 rounded-xl text-xs font-bold text-white">Guardar cambios</button>
+          </div>
+        </form>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-[#070B12] border border-slate-800">
+            <div class="text-[11px] text-slate-400">Citas totales</div>
+            <div id="cli-stat-total" class="text-xl font-black text-white mt-0.5">0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#070B12] border border-slate-800">
+            <div class="text-[11px] text-slate-400">Finalizadas</div>
+            <div id="cli-stat-done" class="text-xl font-black text-emerald-300 mt-0.5">0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#070B12] border border-slate-800">
+            <div class="text-[11px] text-slate-400">Canceladas / No asistió</div>
+            <div id="cli-stat-bad" class="text-xl font-black text-rose-300 mt-0.5">0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#070B12] border border-slate-800">
+            <div class="text-[11px] text-slate-400">Total gastado</div>
+            <div id="cli-stat-spent" class="text-sm font-black text-blue-300 mt-1.5">$0</div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-sm font-bold text-white mb-2">Historial completo de citas (todos los meses y años)</h4>
+          <div id="cli-history-list" class="space-y-2 max-h-64 overflow-y-auto custom-scroll pr-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="../../js/admin/dashboard.js"></script>
+</body>
+</html>
+

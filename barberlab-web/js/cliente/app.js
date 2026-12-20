@@ -169,6 +169,29 @@ function updateBadges() {
   });
 }
 
+async function checkIfUserBanned(user) {
+  if (!IS_SUPABASE_CONFIGURED || !supabase || !user) return false;
+  const { data: perfil, error } = await supabase
+    .from("perfiles")
+    .select("activo, correo, rol")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.warn("No se pudo verificar estado de cuenta:", error.message);
+    return false;
+  }
+
+  // Nunca bloquear al admin aunque se pruebe accidentalmente
+  if (perfil && perfil.rol !== "admin" && perfil.activo === false) {
+    sessionStorage.removeItem(PENDING_BOOKING_KEY);
+    const correo = encodeURIComponent(perfil.correo || user.email || "");
+    window.location.href = `./bloqueado.html?correo=${correo}`;
+    return true;
+  }
+  return false;
+}
+
 async function loadInitialData() {
   if (!IS_SUPABASE_CONFIGURED) {
     const notice = document.getElementById("config-banner");
@@ -193,10 +216,12 @@ async function loadInitialData() {
   // Sesión actual
   const { data: sessionData } = await supabase.auth.getSession();
   state.user = sessionData?.session?.user || null;
+  if (state.user && (await checkIfUserBanned(state.user))) return;
   updateUserUI();
 
   supabase.auth.onAuthStateChange(async (_event, session) => {
     state.user = session?.user || null;
+    if (state.user && (await checkIfUserBanned(state.user))) return;
     updateUserUI();
     await loadMyAppointments();
   });
@@ -245,8 +270,20 @@ async function loadInitialData() {
         renderBarberos();
       }
     })
+    .on("postgres_changes", { event: "*", schema: "public", table: "servicios" }, async () => {
+      const { data } = await supabase.from("servicios").select("*").eq("activo", true).order("id");
+      if (data) {
+        state.servicios = data;
+        renderServicios();
+      }
+    })
     .on("postgres_changes", { event: "*", schema: "public", table: "citas" }, async () => {
       if (state.user) await loadMyAppointments();
+    })
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "perfiles" }, async (payload) => {
+      if (state.user && payload?.new?.id === state.user.id) {
+        await checkIfUserBanned(state.user);
+      }
     })
     .subscribe();
 }
@@ -273,7 +310,7 @@ function renderServicios() {
   const grid = document.getElementById("services-grid");
   grid.innerHTML = state.servicios
     .map((s) => {
-      const imgUrl = s.imagen_url || SERVICE_IMAGE_BY_NAME[s.nombre] || "./assets/img/corte-clasico.jpg";
+      const imgUrl = s.foto_url || s.imagen_url || SERVICE_IMAGE_BY_NAME[s.nombre] || "./assets/img/corte-clasico.jpg";
       return `
       <article class="service-card rounded-xl overflow-hidden flex flex-col h-full">
         <div class="relative aspect-[4/3] w-full overflow-hidden bg-[#05080E]">

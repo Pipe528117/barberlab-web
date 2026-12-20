@@ -146,3 +146,75 @@ html, body {
   filter: brightness(1.08);
   transform: translateY(-1px);
 }
+
+
+/* === OPTIMIZACIÓN RESPONSIVE MÓVIL (BARBERLAB) === */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+button, a, input, select, textarea {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Scroll horizontal suave en tablas */
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Safe areas para teléfonos con notch o barra inferior */
+body {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Pantallas móviles medianas y grandes (<= 640px) */
+@media (max-width: 640px) {
+  /* Evita zoom automático molesto en iOS al tocar inputs */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+
+  /* Toast centrado y cómodo en móvil */
+  #toast {
+    left: 14px !important;
+    right: 14px !important;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    max-width: none !important;
+    text-align: center;
+  }
+
+  /* Modales con aire lateral y scroll vertical cómodo */
+  .modal-backdrop {
+    padding: 12px !important;
+    align-items: flex-end !important;
+  }
+  .modal-backdrop > form,
+  .modal-backdrop > div {
+    max-height: 92dvh !important;
+    overflow-y: auto;
+    border-radius: 20px !important;
+    padding: 18px !important;
+  }
+}
+
+/* Teléfonos pequeños (<= 420px) */
+@media (max-width: 420px) {
+  .day-card {
+    padding: 8px 6px !important;
+    font-size: 11px !important;
+  }
+  .slot-btn {
+    padding: 9px 6px !important;
+    font-size: 12px !important;
+  }
+  .time-filter-chip {
+    padding: 6px 10px !important;
+    font-size: 11px !important;
+  }
+  .studio-card {
+    padding: 14px !important;
+  }
+}
