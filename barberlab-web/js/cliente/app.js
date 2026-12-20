@@ -786,7 +786,7 @@ document.getElementById("panel-login-staff").addEventListener("submit", async (e
   if (perfil?.rol === "admin") {
     window.location.href = "./pages/admin/index.html";
   } else if (perfil?.rol === "barbero") {
-    window.location.href = "./pages/barbero/index.html";
+    window.location.href = "./pages/barbero/panel.html";
   }
 });
 ["btn-login-nav", "btn-login-mobile"].forEach((id) => {

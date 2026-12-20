@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis Horarios · BARBERLAB</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="../../css/styles.css" />
+</head>
+<body class="min-h-screen bg-[#050608] text-slate-100 antialiased">
+  <header class="nav-blur sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="./panel.html" class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full border border-blue-500/70 bg-slate-950 flex items-center justify-center">
+            <i data-lucide="scissors" class="w-4 h-4 text-[#0D7CFF]"></i>
+          </div>
+          <span class="text-base font-extrabold tracking-widest text-white">BARBER<span class="text-[#0D7CFF]">LAB</span></span>
+        </a>
+        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-500/15 border border-blue-500/40 text-[#60A5FA]">Barbero</span>
+      </div>
+
+      <nav class="flex items-center gap-2 sm:gap-5 text-xs sm:text-sm font-semibold">
+        <a href="./panel.html" class="text-slate-400 hover:text-white pb-1">Agenda</a>
+        <a href="./cortes.html" class="text-slate-400 hover:text-white pb-1">Mis cortes</a>
+        <a href="./horarios.html" class="text-white border-b-2 border-[#0D7CFF] pb-1">Horarios</a>
+        <a href="../../index.html" class="hidden md:inline-block text-slate-400 hover:text-white pb-1">Ver sitio</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <span id="staff-name" class="hidden sm:inline-block text-xs font-semibold text-slate-200 max-w-[140px] truncate"></span>
+        <button id="btn-staff-logout" type="button" class="px-3 py-1.5 rounded-full border border-slate-700 hover:border-rose-500 text-xs font-semibold text-slate-300 hover:text-rose-300 transition-colors">
+          Salir
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0D7CFF]">Turnos semanales</span>
+        <h1 class="text-2xl font-black text-white">Mis horarios y almuerzo</h1>
+        <p class="text-xs text-slate-400 mt-1">Los clientes solo verán espacios libres dentro de tu turno y fuera de tu hora de almuerzo.</p>
+      </div>
+      <button id="btn-save-horarios" type="button" class="btn-blue px-6 py-2.5 rounded-full text-sm font-bold text-white">
+        Guardar horarios
+      </button>
+    </div>
+
+    <div id="horarios-grid" class="space-y-3"></div>
+  </main>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl bg-[#0E131D] border border-[#0D7CFF] text-sm text-white shadow-2xl"></div>
+
+  <script type="module" src="../../js/barbero/horarios.js"></script>
+</body>
+</html>
