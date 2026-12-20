@@ -1,0 +1,148 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@1,600&display=swap');
+
+:root {
+  --bg-dark: #050608;
+  --bg-panel: #0B0E14;
+  --bg-card: #0E131D;
+  --accent: #0D7CFF;
+  --accent-hover: #2E90FF;
+  --border-blue: rgba(13, 124, 255, 0.55);
+  --text-muted: #9BA6BC;
+}
+
+html, body {
+  background-color: var(--bg-dark);
+  color: #FFFFFF;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+.nav-blur {
+  background: rgba(5, 6, 8, 0.9);
+  backdrop-filter: blur(10px);
+  border-bottom: 1.5px solid var(--accent);
+}
+
+.hero-gradient {
+  background: linear-gradient(90deg, #050608 0%, rgba(5, 6, 8, 0.92) 38%, rgba(5, 6, 8, 0.45) 68%, rgba(5, 6, 8, 0.25) 100%);
+}
+
+.btn-blue {
+  background: linear-gradient(135deg, #0D7CFF 0%, #0062D6 100%);
+  box-shadow: 0 6px 24px rgba(13, 124, 255, 0.35);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.btn-blue:hover {
+  background: linear-gradient(135deg, #2E90FF 0%, #0D7CFF 100%);
+  box-shadow: 0 8px 28px rgba(13, 124, 255, 0.5);
+  transform: translateY(-1px);
+}
+
+.service-card {
+  background: linear-gradient(180deg, rgba(14, 19, 29, 0.95) 0%, rgba(7, 9, 14, 0.98) 100%);
+  border: 1px solid var(--border-blue);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.service-card:hover {
+  border-color: #3B9BFF;
+  box-shadow: 0 0 24px rgba(13, 124, 255, 0.22);
+  transform: translateY(-3px);
+}
+
+.about-clip {
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%);
+}
+
+.about-stripe {
+  clip-path: polygon(82% 0, 86% 0, 72% 100%, 68% 100%);
+}
+
+.script-tagline {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+}
+
+.section-line {
+  height: 2px;
+  width: 44px;
+  background: var(--accent);
+  border-radius: 99px;
+}
+
+.slot-btn {
+  background: #0F1521;
+  border: 1px solid rgba(155, 166, 188, 0.25);
+  transition: all 0.15s ease;
+}
+
+.slot-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.slot-btn.selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.slot-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+@media (max-width: 767px) {
+  .about-clip {
+    clip-path: none;
+  }
+  .about-stripe {
+    display: none;
+  }
+}
+
+/* === MODAL DE RESERVA ESTILO PANEL OSCURO (BARBERLAB) === */
+.day-card {
+  background: #141B29;
+  border: 1px solid #263248;
+  transition: all 0.18s ease;
+}
+.day-card:hover {
+  border-color: #3B82F6;
+  background: #1A2438;
+}
+.day-card.active {
+  background: linear-gradient(180deg, #1E3356 0%, #162642 100%);
+  border-color: #F5C542;
+  box-shadow: 0 0 0 1px rgba(245, 197, 66, 0.35), 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+.time-filter-chip {
+  background: #141B29;
+  border: 1px solid #263248;
+  color: #94A3B8;
+  transition: all 0.15s ease;
+}
+.time-filter-chip.active {
+  background: #1E2C45;
+  border-color: #F5C542;
+  color: #FFFFFF;
+}
+.slot-btn.selected {
+  background: linear-gradient(135deg, #1D4ED8 0%, #0D7CFF 100%);
+  border-color: #F5C542;
+  color: #FFFFFF;
+  font-weight: 700;
+  box-shadow: 0 0 14px rgba(245, 197, 66, 0.3);
+}
+.btn-confirm-gradient {
+  background: linear-gradient(90deg, #2563EB 0%, #3B82F6 55%, #EAB308 100%);
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.btn-confirm-gradient:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
